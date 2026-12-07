@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TS Shop – หลังร้าน (Admin)</title>
+<meta name="theme-color" content="#060D20">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#DCEBFF;--bg2:#C8DCF7;--card:#F6FAFF;--ink:#060D20;--mute:#46567A;--line:#AFC6E8;--brand:#FF5C7A;--brandT:#C62A4C;--on:#060D20;--hero:#060D20;--ok:#16a34a;--warn:#d97706;--err:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#060D20;--bg2:#0E1A38;--card:#0A1430;--ink:#DCEBFF;--mute:#8FA3C7;--line:#1C2C56;--brand:#FF5C7A;--brandT:#FF5C7A;--on:#060D20;--hero:#0E1A38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Prompt",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 16px 104px}
+h1,h2,h3{font-family:"Mitr","Prompt",sans-serif;font-weight:500;margin:0 0 10px}
+.sub{color:var(--mute);font-size:13.5px;margin:0 0 12px}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+.err{color:var(--err);font-size:13.5px;margin-top:8px}
+.ok{color:var(--ok);font-size:13.5px;margin-top:8px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.topbar h1{font-size:21px;margin:0}
+.icon-btn{padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px "Prompt",sans-serif;cursor:pointer}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 12px}
+.stat strong{display:block;font-size:22px;color:var(--brandT)}
+.stat span{font-size:12.5px;color:var(--mute)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:4px;background:var(--bg2);color:var(--brandT);font-weight:600}
+.tag.ok{background:#dcfce7;color:#166534}.tag.warn{background:#fef3c7;color:#92400e}.tag.err{background:#fee2e2;color:#991b1b}
+
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.btn{display:block;width:100%;margin-top:12px;padding:12px;border:0;border-radius:6px;background:var(--brand);color:var(--on);font:600 14.5px "Prompt",sans-serif;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn-sm{padding:7px 12px;border:0;border-radius:6px;background:var(--brand);color:var(--on);font:600 12.5px "Prompt",sans-serif;cursor:pointer}
+.btn2-sm{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 12.5px "Prompt",sans-serif;cursor:pointer}
+
+.chips{display:flex;gap:8px;margin:10px 0 14px;overflow-x:auto}
+.chip{padding:6px 13px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);font:500 13px "Prompt",sans-serif;white-space:nowrap;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brandT);color:var(--on);font-weight:600}
+
+.bar{height:7px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--brand)}
+
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:20}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border:0;border-radius:6px;background:none;color:var(--mute);font:500 11.5px "Prompt",sans-serif;cursor:pointer}
+nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected="true"]{color:var(--brandT);background:var(--bg2);font-weight:600}
+section[hidden]{display:none}
+
+.lock-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lock-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;max-width:360px;width:100%;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(6,13,32,.78);display:grid;place-items:center;padding:16px;z-index:50;overflow-y:auto}
+.modal[hidden]{display:none}
+.modal-in{background:var(--card);border-radius:10px;padding:18px;max-width:440px;width:100%}
+
+@media (min-width:720px){
+  main{padding-top:78px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  nav{top:0;bottom:auto;justify-content:center;gap:8px;border-top:0;border-bottom:1px solid var(--line)}
+  nav button{flex:0 0 auto;flex-direction:row;gap:8px;padding:9px 16px;font-size:14px}
+}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock-wrap">
+  <div class="lock-card">
+    <h2>🔒 หลังร้าน TS Shop</h2>
+    <p class="sub">กรอกรหัสผ่านแอดมิน (ค่าเริ่มต้น: 0000)</p>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="รหัสผ่าน PIN" style="text-align:center;font-size:20px;letter-spacing:6px">
+    <button class="btn" id="loginBtn">เข้าสู่ระบบ</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="appWrap" hidden>
+  <main>
+    <div class="topbar">
+      <h1>🛠️ หลังร้าน TS Shop</h1>
+      <div style="display:flex;gap:6px">
+        <button class="icon-btn" id="refreshBtn">🔄 รีเฟรช</button>
+        <button class="icon-btn" id="logoutBtn">🔒 ล็อก</button>
+      </div>
+    </div>
+
+    <section id="t-dash">
+      <div class="stats" id="dashStats"></div>
+      <div class="card">
+        <h2>📦 บิลพร้อมส่งมอบเครื่อง (ครบ 45–55%)</h2>
+        <div id="readyList"></div>
+      </div>
+      <div class="card">
+        <h2>🔔 บิลเฟส 2 (ล็อกค่างวดอยู่)</h2>
+        <div id="phase2List"></div>
+      </div>
+    </section>
+
+    <section id="t-bills" hidden>
+      <input id="billSearch" type="search" placeholder="ค้นหารหัสบิล, ชื่อลูกค้า, หรือรุ่นมือถือ">
+      <div class="chips" id="billChips"></div>
+      <div id="billList"></div>
+    </section>
+
+    <section id="t-phones" hidden>
+      <button class="btn" id="addPhoneBtn" style="margin-top:0;margin-bottom:14px">+ เพิ่มรุ่นมือถือใหม่</button>
+      <div id="phoneList"></div>
+    </section>
+
+    <section id="t-settings" hidden>
+      <div class="card">
+        <h2>ตั้งค่าร้านและบัญชีรับเงิน</h2>
+        <label>ชื่อร้าน</label><input id="s_shop_name">
+        <label>ประกาศหน้าร้าน</label><input id="s_announcement">
+        <label>เบอร์โทรร้าน</label><input id="s_phone">
+        <label>เวลาทำการ</label><input id="s_hours">
+        <label>ที่อยู่ร้าน</label><input id="s_address">
+        <label>ลิงก์ LINE</label><input id="s_line_url">
+        <label>ชื่อธนาคาร</label><input id="s_bank_name">
+        <label>เลขบัญชี</label><input id="s_bank_account">
+        <label>ชื่อบัญชี</label><input id="s_bank_holder">
+        <label>เบอร์ TrueMoney Wallet</label><input id="s_wallet_number">
+        <label>QR PromptPay Payload</label><input id="s_pay_qr_payload">
+        <label>เปิดบิลขั้นต่ำ (บาท)</label><input id="s_min_open_bill" type="number">
+        <label>เกณฑ์รับเครื่องเริ่มต้น (%)</label><input id="s_target_pct_default" type="number">
+        <label>ดอกเบี้ยประเมิน (%)</label><input id="s_interest_pct" type="number">
+        <label>รหัสผ่านแอดมิน (PIN)</label><input id="s_admin_pin">
+        <button class="btn" id="saveSetBtn">บันทึกการตั้งค่า</button>
+        <div id="setMsg"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav role="tablist">
+    <button role="tab" data-t="dash" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>ภาพรวม</button>
+    <button role="tab" data-t="bills" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>บิลลูกค้า</button>
+    <button role="tab" data-t="phones" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>รุ่นมือถือ</button>
+    <button role="tab" data-t="settings" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>ตั้งค่า</button>
+  </nav>
+</div>
+
+<div class="modal" id="deliverModal" hidden>
+  <div class="modal-in">
+    <h3>📦 ส่งมอบเครื่อง & ล็อกค่างวดเฟส 2</h3>
+    <p class="sub" id="dmInfo"></p>
+    <input type="hidden" id="dmCode">
+    <label>ยอดผ่อนต่องวดที่ล็อกไว้ (บาท)</label>
+    <input id="dmAmt" type="number" inputmode="numeric" placeholder="เช่น 1500">
+    <label>กำหนดจ่ายทุกวันที่ของเดือน (1–31)</label>
+    <input id="dmDay" type="number" inputmode="numeric" min="1" max="31" placeholder="เช่น 5">
+    <button class="btn" id="dmSave">ยืนยันส่งมอบเครื่อง</button>
+    <button class="btn" id="dmCancel" style="background:var(--bg2);color:var(--ink)">ยกเลิก</button>
+  </div>
+</div>
+
+<div class="modal" id="phoneModal" hidden>
+  <div class="modal-in">
+    <h3 id="pmTitle">เพิ่มรุ่นมือถือ</h3>
+    <input type="hidden" id="pmId">
+    <label>ชื่อรุ่น</label><input id="pmModel" placeholder="เช่น iPhone 13 128GB">
+    <label>สภาพ</label>
+    <select id="pmCond"><option value="มือสอง">มือสอง</option><option value="มือหนึ่ง">มือหนึ่ง</option></select>
+    <label>รายละเอียดสภาพ/เกรด</label><input id="pmGrade" placeholder="เช่น สภาพ A แบต 90%+">
+    <label>ราคาเครื่อง (บาท)</label><input id="pmPrice" type="number" inputmode="numeric">
+    <label>จำนวนสต็อก</label><input id="pmStock" type="number" inputmode="numeric" value="1">
+    <label>การรับประกัน</label><input id="pmWar" placeholder="เช่น ประกันร้าน 3 เดือน">
+    <label>ลิงก์รูปภาพ (Google Drive หรือ URL ตรง)</label><input id="pmImg" placeholder="วางลิงก์รูปภาพ">
+    <label>แสดงหน้าร้าน</label>
+    <select id="pmAct"><option value="true">เปิดแสดงหน้าร้าน</option><option value="false">ซ่อนไว้ก่อน</option></select>
+    <button class="btn" id="pmSave">บันทึกรุ่นมือถือ</button>
+    <button class="btn" id="pmCancel" style="background:var(--bg2);color:var(--ink)">ยกเลิก</button>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbx1Gy2-UWP5RpJkqq-SgcxlFiOYlVDe8Ub94mPYMFC80Jkl4y5eaovNxHFNLy7aYQZoUA/exec";
+const $ = id => document.getElementById(id);
+const baht = n => Number(n||0).toLocaleString("th-TH") + " ฿";
+const esc = s => String(s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let PIN = localStorage.getItem("ts_admin_pin") || "";
+let DATA = { contracts: [], phones: [], settings: {} };
+let BILL_FILTER = "ทั้งหมด";
+
+async function tryLogin(pin){
+  $("loginErr").textContent = "";
+  $("loginBtn").disabled = true; $("loginBtn").textContent = "กำลังตรวจสอบ...";
+  try{
+    const res = await fetch(`${API_URL}?action=admin_data&pin=${encodeURIComponent(pin)}`);
+    const d = await res.json();
+    if(!d.ok) throw new Error(d.msg || "รหัสผ่านไม่ถูกต้อง");
+    PIN = pin;
+    localStorage.setItem("ts_admin_pin", pin);
+    DATA = d;
+    $("lockScreen").hidden = true;
+    $("appWrap").hidden = false;
+    renderAll();
+  }catch(e){
+    $("loginErr").textContent = e.message;
+    localStorage.removeItem("ts_admin_pin");
+  }finally{
+    $("loginBtn").disabled = false; $("loginBtn").textContent = "เข้าสู่ระบบ";
+  }
+}
+
+$("loginBtn").addEventListener("click", ()=> tryLogin($("pinInput").value.trim()));
+$("pinInput").addEventListener("keydown", e=>{ if(e.key==="Enter") tryLogin($("pinInput").value.trim()); });
+$("logoutBtn").addEventListener("click", ()=>{ localStorage.removeItem("ts_admin_pin"); location.reload(); });
+$("refreshBtn").addEventListener("click", ()=> tryLogin(PIN));
+if(PIN) tryLogin(PIN);
+
+document.querySelectorAll("nav button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    const t = b.dataset.t;
+    document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected", x.dataset.t===t));
+    ["dash","bills","phones","settings"].forEach(k=> $("t-"+k).hidden = (k!==t));
+    window.scrollTo(0,0);
+  });
+});
+
+function renderAll(){
+  renderDash();
+  renderBills();
+  renderPhones();
+  renderSettings();
+}
+
+function renderDash(){
+  const cs = DATA.contracts || [];
+  const active = cs.filter(c=>c.status!=="ปิดยอดแล้ว").length;
+  const ready = cs.filter(c=>c.status==="พร้อมรับเครื่อง");
+  const phase2 = cs.filter(c=>Number(c.phase)===2 && c.status==="รับเครื่องแล้ว");
+  const totalPaid = cs.reduce((s,c)=>s+(Number(c.paidAmt)||0), 0);
+
+  $("dashStats").innerHTML = `
+    <div class="stat"><strong>${active}</strong><span>บิลที่กำลังเดิน</span></div>
+    <div class="stat"><strong>${ready.length}</strong><span>พร้อมรับเครื่อง</span></div>
+    <div class="stat"><strong>${phase2.length}</strong><span>เฟส 2 (ล็อกงวด)</span></div>
+    <div class="stat"><strong>${baht(totalPaid)}</strong><span>ยอดรับรวม</span></div>`;
+
+  $("readyList").innerHTML = ready.map(c=>`
+    <div class="row">
+      <div><strong>${esc(c.code)}</strong> ${esc(c.name)}<div class="hint" style="margin:0">${esc(c.model)} · จ่ายแล้ว ${baht(c.paidAmt)}</div></div>
+      <button class="btn-sm" onclick="openDeliver('${esc(c.code)}')">ส่งมอบเครื่อง</button>
+    </div>`).join("") || '<div class="hint">ยังไม่มีบิลที่รอส่งมอบ</div>';
+
+  $("phase2List").innerHTML = phase2.map(c=>`
+    <div class="row">
+      <div><strong>${esc(c.code)}</strong> ${esc(c.name)}<div class="hint" style="margin:0">${esc(c.model)} · จ่ายทุกวันที่ ${esc(c.dueDay)}</div></div>
+      <div style="text-align:right"><strong>${baht(c.installmentAmt)}/งวด</strong><br><button class="btn2-sm" onclick="openDeliver('${esc(c.code)}')">แก้งวด</button></div>
+    </div>`).join("") || '<div class="hint">ยังไม่มีบิลเฟส 2</div>';
+}
+
+function renderBills(){
+  const chips = ["ทั้งหมด","พร้อมรับเครื่อง","กำลังสะสม","รับเครื่องแล้ว","ปิดยอดแล้ว"];
+  $("billChips").innerHTML = chips.map(c=>`<button class="chip" data-f="${c}" aria-pressed="${c===BILL_FILTER}">${c}</button>`).join("");
+  const q = ($("billSearch").value||"").trim().toLowerCase();
+  const list = (DATA.contracts||[]).filter(c=>{
+    const mF = BILL_FILTER==="ทั้งหมด" || c.status===BILL_FILTER;
+    const mQ = !q || `${c.code} ${c.name} ${c.model}`.toLowerCase().includes(q);
+    return mF && mQ;
+  });
+
+  $("billList").innerHTML = list.map(c=>{
+    const pct = Number(c.totalPrice)>0 ? Math.min(100, Math.round(Number(c.paidAmt)/Number(c.totalPrice)*100)) : 0;
+    const cls = c.status==="พร้อมรับเครื่อง"||c.status==="ปิดยอดแล้ว" ? "ok" : c.status==="รับเครื่องแล้ว" ? "warn" : "";
+    return `<div class="card">
+      <div class="row" style="padding:0">
+        <div><strong>${esc(c.code)}</strong> · ${esc(c.name)} (${esc(c.phone)})</div>
+        <span class="tag ${cls}">${esc(c.status)}</span>
+      </div>
+      <div class="hint">${esc(c.model)} · ${esc(c.mode)} ${Number(c.phase)===2?`· ล็อก ${baht(c.installmentAmt)} ทุกวันที่ ${esc(c.dueDay)}`:''}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="row" style="padding:4px 0 0;border:0;font-size:13.5px">
+        <span>จ่ายแล้ว <strong>${baht(c.paidAmt)}</strong> / ${baht(c.totalPrice)} (${pct}%)</span>
+        ${c.mode==="ผ่อนไปใช้ไป" && c.status!=="ปิดยอดแล้ว" ? `<button class="btn-sm" onclick="openDeliver('${esc(c.code)}')">${Number(c.phase)===2?'แก้ค่างวด':'ส่งมอบ/ล็อกงวด'}</button>` : ''}
+      </div>
+    </div>`;
+  }).join("") || '<div class="hint">ไม่พบบิลลูกค้า</div>';
+}
+$("billChips").addEventListener("click", e=>{ if(e.target.dataset.f){ BILL_FILTER=e.target.dataset.f; renderBills(); }});
+$("billSearch").addEventListener("input", renderBills);
+
+window.openDeliver = function(code){
+  const c = DATA.contracts.find(x=>x.code===code);
+  if(!c) return;
+  $("dmCode").value = c.code;
+  $("dmInfo").textContent = `${c.code} · ${c.name} (${c.model}) · คงเหลือ ${baht(Math.max(0, c.totalPrice-c.paidAmt))}`;
+  $("dmAmt").value = c.installmentAmt || "";
+  $("dmDay").value = c.dueDay || "";
+  $("deliverModal").hidden = false;
+};
+$("dmCancel").addEventListener("click", ()=> $("deliverModal").hidden = true);
+$("dmSave").addEventListener("click", async ()=>{
+  const code = $("dmCode").value;
+  const installmentAmt = Number($("dmAmt").value)||0;
+  const dueDay = $("dmDay").value.trim();
+  if(installmentAmt<=0 || !dueDay) return alert("กรุณากรอกค่างวดและวันที่ครบกำหนด");
+  $("dmSave").disabled = true; $("dmSave").textContent = "กำลังบันทึก...";
+  try{
+    const res = await fetch(API_URL, {
+      method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify({ action:"admin_deliver", pin: PIN, code, installmentAmt, dueDay })
+    });
+    const r = await res.json();
+    if(!r.ok) throw new Error(r.msg);
+    $("deliverModal").hidden = true;
+    await tryLogin(PIN);
+  }catch(e){ alert(e.message); }
+  finally{ $("dmSave").disabled = false; $("dmSave").textContent = "ยืนยันส่งมอบเครื่อง"; }
+});
+
+function renderPhones(){
+  $("phoneList").innerHTML = (DATA.phones||[]).map(p=>`
+    <div class="card">
+      <div class="row" style="padding:0">
+        <div>
+          <strong>${esc(p.model)}</strong> <span class="tag">${esc(p.cond)}</span>
+          ${String(p.active).toUpperCase()==="FALSE"?'<span class="tag err">ซ่อนอยู่</span>':''}
+          <div class="hint">${esc(p.grade)} · สต็อก ${p.stock} · <strong>${baht(p.price)}</strong></div>
+        </div>
+        <button class="btn2-sm" onclick="editPhone('${esc(p.id)}')">แก้ไข</button>
+      </div>
+    </div>`).join("") || '<div class="hint">ยังไม่มีรายการมือถือ</div>';
+}
+$("addPhoneBtn").addEventListener("click", ()=>{
+  $("pmTitle").textContent = "เพิ่มรุ่นมือถือใหม่";
+  ["pmId","pmModel","pmGrade","pmPrice","pmWar","pmImg"].forEach(id=>$(id).value="");
+  $("pmCond").value = "มือสอง"; $("pmStock").value = "1"; $("pmAct").value = "true";
+  $("phoneModal").hidden = false;
+});
+window.editPhone = function(id){
+  const p = DATA.phones.find(x=>String(x.id)===String(id));
+  if(!p) return;
+  $("pmTitle").textContent = "แก้ไขรุ่นมือถือ";
+  $("pmId").value = p.id; $("pmModel").value = p.model; $("pmCond").value = p.cond;
+  $("pmGrade").value = p.grade; $("pmPrice").value = p.price; $("pmStock").value = p.stock;
+  $("pmWar").value = p.warranty; $("pmImg").value = p.image;
+  $("pmAct").value = String(p.active).toUpperCase()==="FALSE" ? "false" : "true";
+  $("phoneModal").hidden = false;
+};
+$("pmCancel").addEventListener("click", ()=> $("phoneModal").hidden = true);
+$("pmSave").addEventListener("click", async ()=>{
+  const payload = {
+    action: "admin_save_phone", pin: PIN,
+    id: $("pmId").value, model: $("pmModel").value.trim(), cond: $("pmCond").value,
+    grade: $("pmGrade").value.trim(), price: Number($("pmPrice").value)||0,
+    stock: Number($("pmStock").value)||0, warranty: $("pmWar").value.trim(),
+    image: $("pmImg").value.trim(), active: $("pmAct").value === "true"
+  };
+  if(!payload.model || payload.price<=0) return alert("กรุณากรอกชื่อรุ่นและราคา");
+  $("pmSave").disabled = true; $("pmSave").textContent = "กำลังบันทึก...";
+  try{
+    const res = await fetch(API_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(payload) });
+    const r = await res.json();
+    if(!r.ok) throw new Error(r.msg);
+    $("phoneModal").hidden = true;
+    await tryLogin(PIN);
+  }catch(e){ alert(e.message); }
+  finally{ $("pmSave").disabled = false; $("pmSave").textContent = "บันทึกรุ่นมือถือ"; }
+});
+
+const SET_KEYS = ["shop_name","announcement","phone","hours","address","line_url","bank_name","bank_account","bank_holder","wallet_number","pay_qr_payload","min_open_bill","target_pct_default","interest_pct","admin_pin"];
+function renderSettings(){
+  const s = DATA.settings || {};
+  SET_KEYS.forEach(k=>{ if($("s_"+k)) $("s_"+k).value = s[k] !== undefined ? s[k] : ""; });
+}
+$("saveSetBtn").addEventListener("click", async ()=>{
+  const settings = {};
+  SET_KEYS.forEach(k=>{ if($("s_"+k)) settings[k] = $("s_"+k).value; });
+  $("saveSetBtn").disabled = true; $("saveSetBtn").textContent = "กำลังบันทึก...";
+  $("setMsg").textContent = "";
+  try{
+    const res = await fetch(API_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ action:"admin_save_settings", pin: PIN, settings }) });
+    const r = await res.json();
+    if(!r.ok) throw new Error(r.msg);
+    if(settings.admin_pin) { PIN = settings.admin_pin; localStorage.setItem("ts_admin_pin", PIN); }
+    $("setMsg").className = "ok"; $("setMsg").textContent = "✅ บันทึกการตั้งค่าเรียบร้อย";
+  }catch(e){
+    $("setMsg").className = "err"; $("setMsg").textContent = e.message;
+  }finally{
+    $("saveSetBtn").disabled = false; $("saveSetBtn").textContent = "บันทึกการตั้งค่า";
+  }
+});
+</script>
+</body>
+</html>
